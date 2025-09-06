@@ -1,0 +1,18 @@
+{
+  "name": "powershrug-mvp",
+  "version": "0.1.0",
+  "description": "PowerShrug YAML -> Browser renderer (MVP)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "chokidar": "^3.5.3",
+    "express": "^4.18.2",
+    "socket.io": "^4.7.2",
+    "yaml": "^2.2.2"
+  }
+}

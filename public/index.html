@@ -1,0 +1,71 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PowerShrug — MVP</title>
+  <style>
+    html,body{height:100%;margin:0;background:#111;color:#eee;font-family:system-ui,Segoe UI,Roboto,Helvetica,Arial,sans-serif}
+    #stage{position:relative;width:100%;height:100%;overflow:hidden}
+    .component{position:absolute;box-sizing:border-box;padding:6px}
+    .heading{font-weight:700;font-size:2.2rem}
+    .text{font-size:1rem;white-space:pre-wrap}
+    .image img{width:100%;height:100%;object-fit:contain;display:block}
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <script src="/socket.io/socket.io.js"></script>
+  <script>
+    const socket = io();
+    const stage = document.getElementById('stage');
+
+    function clearStage() { stage.innerHTML = ''; }
+
+    function applyLayout(el, comp) {
+      const [x, y] = comp.position || [0, 0];
+      const [w, h] = comp.size || [0.1, 0.1];
+      el.style.left = (x * 100) + '%';
+      el.style.top  = (y * 100) + '%';
+      el.style.width = (w * 100) + '%';
+      el.style.height = (h * 100) + '%';
+      el.style.zIndex = (comp.z || 0);
+    }
+
+    function render(components) {
+      clearStage();
+      components = (components || []).slice().sort((a,b) => (a.z||0) - (b.z||0));
+      for (const comp of components) {
+        const el = document.createElement('div');
+        el.className = 'component ' + (comp.type || '');
+        el.dataset.id = comp.id || '';
+        applyLayout(el, comp);
+
+        if (comp.type === 'image' && comp.path) {
+          el.classList.add('image');
+          const img = document.createElement('img');
+          img.src = comp.path;
+          img.alt = comp.id || '';
+          el.appendChild(img);
+        } else if (comp.type === 'heading') {
+          el.classList.add('heading');
+          el.textContent = comp.text || '';
+        } else {
+          el.classList.add('text');
+          el.textContent = comp.text || '';
+        }
+
+        stage.appendChild(el);
+      }
+    }
+
+    socket.on('layout', (layout) => {
+      console.log('[client] layout received', layout);
+      render(layout.components || []);
+    });
+
+    window.addEventListener('resize', () => socket.emit('request_layout'));
+  </script>
+</body>
+</html>
+
